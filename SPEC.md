@@ -21,8 +21,8 @@ person runs their own copy, on their own accounts.
 - **Who to call**: a waiting quote that expires within three days or has expired, or that passed its
   reminder day. The reminder is a number of days after sending, 7 unless changed in the settings. A
   WhatsApp message moves it on by the same number; "remind me in 3 days" moves it by three.
-- **The tape**: each waiting quote sits at the days it has waited. It is hidden from screen readers,
-  and the lists under it say the same.
+- **The waiting list**: every waiting quote appears once, with the days it has waited. The ones that need
+  a call today come first, in yellow, with what to do. The rest say on which day the reminder comes.
 - **PDF**: the page is drawn in the browser with its own Hebrew and saved as a picture inside a PDF,
   because PDF libraries often get right to left wrong. So the text in it can not be selected.
 - **WhatsApp**: opens WhatsApp with the message written, through a `wa.me` link. The user sends it.

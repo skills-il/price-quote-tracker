@@ -31,6 +31,14 @@ export function toCall(q: Quote, today: string, remindDays: number): Reason | nu
   return days >= remindDays || q.remindOn ? { why: 'quiet', days } : null;
 }
 
+/** The first day a waiting quote will need a call: toCall() says why once it comes. */
+export function nextCall(q: Quote, remindDays: number): string {
+  if (q.remindOn) return q.remindOn;
+  const [quiet, ending] = [addDays(q.sentOn!, remindDays), addDays(q.validUntil!, -ENDING)];
+  const first = quiet < ending ? quiet : ending;
+  return first < q.sentOn! ? q.sentOn! : first;
+}
+
 /** Sent and not answered, the longest wait first. */
 export const waiting = (quotes: Quote[]) =>
   quotes.filter((q) => q.status === 'sent').sort((a, b) => a.sentOn!.localeCompare(b.sentOn!) || a.number - b.number);

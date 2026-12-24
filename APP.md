@@ -7,7 +7,7 @@ description_en: |
 
   - Pick a client and items from your own price list. VAT, discount and total are worked out for you.
   - Download the quote as a PDF, or open WhatsApp with the message already written. You read it and send it yourself.
-  - A tape measure of days shows how long each quote has been waiting, and the app tells you who to call today.
+  - See how many days each quote has been waiting, and who to call today.
   - Quotes that are about to expire come first, and can be extended in one click.
 
   A quote is not an invoice or a receipt, and this app does not issue either.
@@ -56,7 +56,7 @@ egress: []
 
 - כותבת הצעת מחיר עם לקוח, שורות מהמחירון שלכם, הנחה ומע״מ, ומחשבת את הסכום.
 - מכינה PDF בעברית, או פותחת וואטסאפ עם ההודעה כתובה. אתם קוראים ושולחים.
-- מראה על סרט מדידה כמה ימים כל הצעה מחכה, ואומרת למי כדאי להתקשר היום.
+- מראה כמה ימים כל הצעה מחכה, ואומרת למי כדאי להתקשר היום.
 - מתריעה לפני שהתוקף של הצעה נגמר, ומאריכה אותו בלחיצה.
 
 ההצעה אינה חשבונית ואינה קבלה, והאפליקציה לא מנפיקה כאלה.

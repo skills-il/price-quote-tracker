@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { addDays } from './book.ts';
 import { quote } from './fixture.ts';
-import { decide, extend, reminded, send, toCall, waiting } from './follow.ts';
+import { decide, extend, nextCall, reminded, send, toCall, waiting } from './follow.ts';
 
 const sent = (on: string, over = {}) => send(quote(over), on);
 const TODAY = '2026-12-24';
@@ -43,4 +44,14 @@ test('only sent quotes wait, and a decision ends it', () => {
 test('more time counts from today, and so does the next reminder', () => {
   const q = extend(reminded(sent('2026-11-27'), TODAY, 7), TODAY, 7);
   assert.deepEqual([q.validUntil, q.remindOn], ['2027-01-23', '2026-12-31']);
+});
+
+test('the day we say we will remind is the first day the quote asks for a call', () => {
+  const quotes = [sent('2026-12-24'), sent('2026-12-24', { validDays: 6 }), sent('2026-12-24', { validDays: 2 }), reminded(sent('2026-12-24'), '2026-12-26', 3)];
+  assert.deepEqual(quotes.map((q) => nextCall(q, 7)), ['2026-12-31', '2026-12-27', '2026-12-24', '2026-12-29']);
+  for (const q of quotes) {
+    const day = nextCall(q, 7);
+    assert.notEqual(toCall(q, day, 7), null);
+    if (day > q.sentOn!) assert.equal(toCall(q, addDays(day, -1), 7), null);
+  }
 });

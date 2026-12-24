@@ -12,7 +12,6 @@ Written for you and for your coding agent. Read [AGENTS.md](../AGENTS.md) first 
 | The VAT rate | `rules.json`, with a link to the Tax Authority or Reshumot |
 | How the quote looks | `components/sheet.tsx` for the page **and** `lib/draw.ts` for the PDF |
 | Screens | `app/` for the pages, `components/` for what is on them |
-| The tape measure | `components/tape.tsx`, from `place` in `lib/track.ts` |
 | Colours, spacing, type | the variables at the top of `app/globals.css` |
 | The tables, and who may read them | a new file in `supabase/migrations/` |
 | Where the quotes are kept | `lib/store.ts`, then one line in `components/book-provider.tsx` |

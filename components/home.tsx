@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useBook } from './book-provider';
-import { Tape } from './tape';
 import { WhatsApp } from './whatsapp';
 import { addDays, amounts, heDate, money, type Quote } from '@/lib/book';
-import { decide, extend, reminded, toCall, waited, waiting, type Reason } from '@/lib/follow';
+import { decide, extend, nextCall, reminded, toCall, waited, waiting, type Reason } from '@/lib/follow';
 import { followUp, waNumber } from '@/lib/message';
 import { vatRate } from '@/lib/vat';
 
@@ -24,12 +23,21 @@ function title(calls: Quote[], count: number) {
 function reason({ why, days: n }: Reason, q: Quote) {
   if (why === 'expired') return `התוקף נגמר ב-${heDate(q.validUntil!)}, ועוד אין תשובה.`;
   if (why === 'ending') return n === 0 ? 'התוקף נגמר היום.' : `התוקף נגמר בעוד ${days(n)}, ב-${heDate(q.validUntil!)}.`;
-  return `${days(n)} בלי תשובה.`;
+  return 'הגיע הזמן להזכיר.';
+}
+
+/** How long a quote has waited, in words. Yellow when it needs a call today. */
+function Wait({ days: n, call }: { days: number; call?: boolean }) {
+  return (
+    <p className="wait" data-call={call || undefined}>
+      {n === 0 ? <>נשלחה <b className="word">היום</b></> : <>מחכה <b>{n}</b> {n === 1 ? 'יום' : 'ימים'}</>}
+    </p>
+  );
 }
 
 export function Home() {
   const { book, today, change } = useBook();
-  const { remindDays, validDays } = book.settings;
+  const { remindDays } = book.settings;
   const open = waiting(book.quotes);
   const why = new Map(open.map((q) => [q.id, toCall(q, today, remindDays)]));
   const calls = open.filter((q) => why.get(q.id)).sort((a, b) => a.validUntil!.localeCompare(b.validUntil!));
@@ -59,12 +67,11 @@ export function Home() {
         </div>
         <Link className="button primary new" href="/quote?edit=new">הצעה חדשה</Link>
       </section>
-      {open.length > 0 && <Tape quotes={open} today={today} validDays={validDays} remindDays={remindDays} />}
 
-      <div className="columns">
+      <div className="waits">
         {calls.length > 0 && (
           <section aria-labelledby="calls">
-            <h2 id="calls">למי להתקשר</h2>
+            <h2 id="calls">להתקשר היום</h2>
             <ul className="calls">
               {calls.map((q) => {
                 const r = why.get(q.id)!;
@@ -72,16 +79,19 @@ export function Home() {
                 const next = reminded(q, today, remindDays);
                 return (
                   <li key={q.id}>
-                    <h3><Link href={`/quote?id=${encodeURIComponent(q.id)}`}><bdi>{nameOf(q)}</bdi></Link> <span>{money(total(q))}</span></h3>
-                    <p>{reason(r, q)} {q.title && <bdi>{q.title}</bdi>}</p>
-                    <div className="actions">
-                      <WhatsApp phone={q.phone} text={followUp(q, book.settings, today)} label="הודעה בוואטסאפ" onOpen={() => change(q, next, `נזכיר שוב לגבי ${nameOf(q)} ב-${heDate(next.remindOn!)}.`)} />
-                      {phone && <a className="button secondary" href={`tel:+${phone}`}>חיוג</a>}
-                      <button type="button" className="secondary" onClick={() => change(q, decide(q, 'won', today), `הצעה ${q.number} אושרה.`)}>אושרה</button>
-                      <button type="button" className="secondary" onClick={() => change(q, decide(q, 'lost', today), `הצעה ${q.number} סומנה כלא אושרה.`)}>לא אושרה</button>
-                      {r.why === 'quiet'
-                        ? <button type="button" className="secondary" onClick={() => change(q, reminded(q, today, LATER), `נזכיר ב-${heDate(reminded(q, today, LATER).remindOn!)}.`)}>להזכיר בעוד {LATER} ימים</button>
-                        : <button type="button" className="secondary" onClick={() => change(q, extend(q, today, remindDays), `התוקף הוארך עד ${heDate(addDays(today, q.validDays))}. עדכנו גם את הלקוח.`)}>הארכה ב-{q.validDays} יום</button>}
+                    <Wait days={waited(q, today)} call />
+                    <div>
+                      <h3><Link href={`/quote?id=${encodeURIComponent(q.id)}`}><bdi>{nameOf(q)}</bdi></Link> <span>{money(total(q))}</span></h3>
+                      <p>{reason(r, q)} {q.title && <bdi>{q.title}</bdi>}</p>
+                      <div className="actions">
+                        <WhatsApp phone={q.phone} text={followUp(q, book.settings, today)} label="הודעה בוואטסאפ" onOpen={() => change(q, next, `נזכיר שוב לגבי ${nameOf(q)} ב-${heDate(next.remindOn!)}.`)} />
+                        {phone && <a className="button secondary" href={`tel:+${phone}`}>חיוג</a>}
+                        <button type="button" className="secondary" onClick={() => change(q, decide(q, 'won', today), `הצעה ${q.number} אושרה.`)}>אושרה</button>
+                        <button type="button" className="secondary" onClick={() => change(q, decide(q, 'lost', today), `הצעה ${q.number} סומנה כלא אושרה.`)}>לא אושרה</button>
+                        {r.why === 'quiet'
+                          ? <button type="button" className="secondary" onClick={() => change(q, reminded(q, today, LATER), `נזכיר ב-${heDate(reminded(q, today, LATER).remindOn!)}.`)}>להזכיר בעוד {LATER} ימים</button>
+                          : <button type="button" className="secondary" onClick={() => change(q, extend(q, today, remindDays), `התוקף הוארך עד ${heDate(addDays(today, q.validDays))}. עדכנו גם את הלקוח.`)}>הארכה ב-{q.validDays} יום</button>}
+                      </div>
                     </div>
                   </li>
                 );
@@ -89,24 +99,27 @@ export function Home() {
             </ul>
           </section>
         )}
-        <section aria-labelledby="rest">
-          <h2 id="rest">{calls.length > 0 ? 'עוד מחכות' : 'מחכות לתשובה'}</h2>
-          {rest.length === 0 && <p className="hint">{open.length === 0 ? 'שלחתם הצעה? פתחו אותה וסמנו שנשלחה, והיא תופיע כאן.' : 'כל ההצעות שמחכות מופיעות ליד.'}</p>}
-          <ul className="rows">
-            {rest.map((q) => (
-              <li key={q.id}>
-                <Link href={`/quote?id=${encodeURIComponent(q.id)}`}>
-                  <span><bdi>{nameOf(q)}</bdi><span className="hint">{waited(q, today) === 0 ? 'נשלחה היום' : `${days(waited(q, today))} בלי תשובה`}{q.remindOn && q.remindOn > today && `, תזכורת ב-${heDate(q.remindOn)}`}</span></span>
-                  <strong>{money(total(q))}</strong>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ul className="tally">
-            {won.length > 0 && <li><Link href="/quotes?status=won"><span><strong className="good">{won.length === 1 ? 'אחת אושרה' : `${won.length} אושרו`} החודש</strong>, {money(won.reduce((s, q) => s + total(q), 0))}</span></Link></li>}
-            {drafts > 0 && <li><Link href="/quotes?status=draft">{drafts === 1 ? 'טיוטה אחת שעוד לא נשלחה' : `${drafts} טיוטות שעוד לא נשלחו`}</Link></li>}
-          </ul>
-        </section>
+        {(rest.length > 0 || open.length === 0) && (
+          <section aria-labelledby="rest">
+            <h2 id="rest">{calls.length > 0 ? 'עוד מחכות לתשובה' : 'מחכות לתשובה'}</h2>
+            {open.length === 0 && <p className="hint">שלחתם הצעה? פתחו אותה וסמנו שנשלחה, והיא תופיע כאן.</p>}
+            <ul className="later">
+              {rest.map((q) => (
+                <li key={q.id}>
+                  <Wait days={waited(q, today)} />
+                  <div>
+                    <h3><Link href={`/quote?id=${encodeURIComponent(q.id)}`}><bdi>{nameOf(q)}</bdi></Link> <span>{money(total(q))}</span></h3>
+                    <p>נזכיר ב-{heDate(nextCall(q, remindDays))}. {q.title && <bdi>{q.title}</bdi>}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <ul className="tally">
+          {won.length > 0 && <li><Link href="/quotes?status=won"><span><strong className="good">{won.length === 1 ? 'אחת אושרה' : `${won.length} אושרו`} החודש</strong>, {money(won.reduce((s, q) => s + total(q), 0))}</span></Link></li>}
+          {drafts > 0 && <li><Link href="/quotes?status=draft">{drafts === 1 ? 'טיוטה אחת שעוד לא נשלחה' : `${drafts} טיוטות שעוד לא נשלחו`}</Link></li>}
+        </ul>
       </div>
     </>
   );

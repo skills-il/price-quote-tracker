@@ -44,17 +44,19 @@ test('the demo opens on who to call today, under a banner', async ({ page }) => 
   await expect(page.locator('.top')).toContainText('63,838');
   await expect(page.locator('.calls h3')).toContainText([/הגפן 8.*22,007/, /רונית אזולאי.*18,408/]);
   await expect(call(page, 'הגפן 8')).toContainText('התוקף נגמר בעוד 3 ימים');
-  await expect(call(page, 'רונית')).toContainText('9 ימים בלי תשובה');
+  await expect(call(page, 'רונית')).toContainText('הגיע הזמן להזכיר');
+  await expect(page.locator('.wait')).toHaveText([/^מחכה\s*27\s*ימים$/, /^מחכה\s*9\s*ימים$/, /^מחכה\s*16\s*ימים$/, /^מחכה\s*5\s*ימים$/, /^מחכה\s*2\s*ימים$/]);
   // Asked for time to think: 16 days, but the reminder was moved.
-  await expect(page.locator('.rows').first()).toContainText('דוד פרץ');
+  await expect(page.locator('.later > li').first()).toContainText(/דוד פרץ.*נזכיר ב-28\.12\.2026/);
+  // The reminder comes a week after sending.
+  await expect(page.locator('.later > li').nth(1)).toContainText(/סטודיו נועם.*נזכיר ב-26\.12\.2026/);
 });
 
-test('the tape puts each quote where its wait has reached, and no name covers another', async ({ page }) => {
+test('each waiting quote is on the page once, and nothing covers it on a phone', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.mark')).toHaveCount(5);
-  const boxes = await page.locator('.mark .who:visible').evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; }));
-  expect(boxes.length).toBeGreaterThanOrEqual(4);
-  for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a.r <= b.x + 1 || b.r <= a.x + 1 || a.b <= b.y + 1 || b.b <= a.y + 1).toBe(true);
+  await expect(page.locator('main h3')).toHaveCount(5);
+  await expect(page.getByRole('link', { name: 'רונית אזולאי' })).toHaveCount(1);
+  expect(await page.getByRole('link', { name: 'הצעה חדשה' }).evaluate((e) => getComputedStyle(e).position)).toBe('static');
 });
 
 test('an answer takes the quote off the list, and can be taken back', async ({ page }) => {

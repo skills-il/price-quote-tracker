@@ -80,7 +80,7 @@ automated checks before a person ever looks at it.
 
 ## Notes for this App
 
-- `lib/book.ts` (amounts and the stored shape), `lib/follow.ts` (who to call) and `lib/track.ts` (the tape)
+- `lib/book.ts` (amounts and the stored shape) and `lib/follow.ts` (who to call, and when)
   hold every calculation, as pure functions with tests next to them. Change the test first. Amounts
   are whole agorot and quantities whole thousandths; never add shekels as decimals.
 - The VAT rate is read from `rules.json` through `lib/vat.ts`, by the day the quote was sent. When the

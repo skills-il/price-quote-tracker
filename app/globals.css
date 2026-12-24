@@ -1,5 +1,5 @@
 /* One stylesheet, logical properties only (inline-start/end), so the layout follows dir="rtl". */
-/* A workshop: concrete floor, white paper, and a yellow tape measure as the one loud thing. */
+/* A workshop: concrete floor, white paper, and yellow, only for what needs a call today. */
 :root {
   --floor: #e4e7ec;
   --paper: #ffffff;
@@ -12,9 +12,8 @@
   --act-ink: #ffffff;
   --call: #b3261e;
   --good: #17693a;
-  --tape: #f9c80e;
-  --tape-ink: #22262e;
-  --hook: #8c939f;
+  --now: #f9c80e;
+  --now-ink: #22262e;
   --bubble: #dff3e4;
   --radius: 4px;
   --display: Karantina, "IBM Plex Sans Hebrew", Arial, sans-serif;
@@ -33,8 +32,7 @@
     --act-ink: #14204a;
     --call: #ff958c;
     --good: #7fd69f;
-    --tape: #dcae08;
-    --hook: #868e9c;
+    --now: #dcae08;
     --bubble: #203a2a;
   }
 }
@@ -43,7 +41,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--floor); color: var(--text); font: 1.0625rem/1.45 "IBM Plex Sans Hebrew", system-ui, "Segoe UI", Arial, sans-serif; }
-main, .site-header { max-inline-size: 72rem; margin-inline: auto; padding-inline: 1.5rem; }
+main, .site-header { max-inline-size: 62rem; margin-inline: auto; padding-inline: 1.5rem; }
 main { padding-block: 0.5rem 1rem; }
 h1, h2, .app-name { font-family: var(--display); font-weight: 700; line-height: 1; text-wrap: balance; }
 h1 { font-size: 3rem; margin: 0; }
@@ -92,7 +90,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .notice[data-shown] { display: flex; align-items: center; gap: 0.5rem 0.75rem; position: sticky; inset-block-start: 0.5rem; z-index: 4; margin-block: 0.5rem 1rem; padding: 0.375rem 0.375rem 0.375rem 0.375rem; padding-inline-start: 1rem; background: var(--paper); border: 1.5px solid var(--text); border-radius: var(--radius); }
 .notice p { margin: 0; font-weight: 600; flex: 1; }
 
-/* The answer, then the tape. */
+/* The answer, then every waiting quote with how long it has waited. */
 .top { display: flex; justify-content: space-between; align-items: end; gap: 1rem 2rem; padding-block-start: 1rem; }
 .answer { font-size: 4rem; margin: 0; }
 .top p { font-size: 1.1875rem; color: var(--muted); margin: 0.375rem 0 0; }
@@ -101,33 +99,24 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .first { max-inline-size: 40rem; padding-block: 2.5rem; }
 .first p { font-size: 1.1875rem; margin-block: 0.75rem 1.25rem; }
 
-.track { position: relative; padding-block-start: 11.5rem; margin-block-start: 0.75rem; }
-.tape { position: relative; block-size: 54px; color: var(--tape-ink); background: var(--tape); border-block: 2px solid var(--tape-ink); }
-.tape::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 13px; background: repeating-linear-gradient(to left, var(--tape-ink) 0 2px, transparent 2px calc(100% / var(--days))); }
-.tape::after { content: ""; position: absolute; inset-inline-end: -9px; inset-block: -7px; inline-size: 9px; background: var(--hook); }
-.tape span { position: absolute; inset-block-end: 0; inset-inline-start: var(--at); padding-inline-start: 0.3rem; font: 700 1.75rem/1 var(--display); }
-.ends { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: 0.375rem; color: var(--muted); }
-.mark { --up: 0rem; position: absolute; inset-inline-start: var(--at); inset-block-start: calc(11.5rem - 3.25rem - var(--up)); block-size: calc(3.25rem + var(--up)); max-inline-size: 14%; border-inline-start: 2px solid var(--text); padding-inline: 0.5rem; color: var(--text); text-decoration: none; line-height: 1.3; }
-.mark[data-row="1"] { --up: 3.375rem; }
-.mark[data-row="2"] { --up: 6.75rem; }
-.mark[data-row="none"] { block-size: 1rem; inset-block-start: 10.5rem; padding: 0; }
-.mark[data-row="none"] .who { display: none; }
-.mark[data-back] { inset-inline: auto calc(100% - var(--at)); border-inline: 0 2px solid var(--text); border-inline-start: 0; border-inline-end: 2px solid var(--text); text-align: end; }
-.mark .who, .mark .who > * { display: block; white-space: nowrap; }
-.mark bdi { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-.mark:hover bdi { text-decoration: underline; }
-.mark[data-call] { border-color: var(--call); border-inline-start-width: 4px; }
-.mark[data-call][data-back] { border-inline-start-width: 0; border-inline-end-width: 4px; }
-.mark[data-call] bdi { color: var(--call); }
-
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2.5rem; margin-block-start: 2.25rem; align-items: start; }
 .columns > :only-child { grid-column: 1 / -1; max-inline-size: 44rem; }
 .even { grid-template-columns: 1fr 1fr; margin-block-start: 0; }
-.calls > li { border-block-start: 2px solid var(--text); padding-block: 1rem 1.25rem; }
-.calls h3 { display: flex; justify-content: space-between; gap: 1rem; }
-.calls h3 a { color: inherit; }
-.calls h3 > span, .rows strong { white-space: nowrap; }
-.calls p { color: var(--muted); }
+.waits > section { margin-block-start: 2rem; }
+.calls, .later { border-block-start: 2px solid var(--text); }
+.later:empty { display: none; }
+.calls > li, .later > li { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.25rem; align-items: start; padding-block: 1rem; border-block-end: 1px solid var(--line); }
+.calls h3, .later h3 { display: flex; justify-content: space-between; gap: 1rem; }
+.calls h3 a, .later h3 a { color: inherit; text-decoration-color: var(--field-line); }
+.calls h3 > span, .later h3 > span, .rows strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.calls div > p, .later div > p { color: var(--muted); margin-block: 0.125rem 0; }
+.calls .actions { margin-block-start: 0.75rem; }
+/* The whole row opens the quote. */
+.later h3 a::after { content: ""; position: absolute; inset: 0; }
+.wait { margin: 0; padding-block: 0.375rem; text-align: center; font-size: 0.9375rem; line-height: 1.3; background: var(--paper); border-radius: var(--radius); }
+.wait[data-call] { background: var(--now); color: var(--now-ink); }
+.wait b { display: block; font: 700 2.75rem/0.85 var(--display); margin-block: 0.125rem; }
+.wait .word { font-size: 1.875rem; line-height: 1.1; }
 .preview { flex-basis: 100%; }
 .preview p { margin: 0.375rem 0; }
 .bubble { white-space: pre-line; background: var(--bubble); color: var(--text) !important; border-radius: 12px 0 12px 12px; padding: 0.75rem 1rem; max-inline-size: 32rem; }
@@ -243,20 +232,6 @@ input[dir="ltr"] { text-align: end; }
 @media (max-width: 60rem) {
   .columns, .quote, .panels { grid-template-columns: minmax(0, 1fr); }
   .columns { gap: 2rem; }
-  /* The tape stands up, and the names are written beside it. */
-  .track { block-size: 35rem; padding: 0; margin-block-start: 1.25rem; }
-  .tape { position: absolute; inset-block: 0; inset-inline-start: 0; block-size: auto; inline-size: 52px; border-block: 0; border-inline: 2px solid var(--tape-ink); }
-  .tape::before { inset: 0; inset-inline-end: auto; inline-size: 12px; block-size: auto; background: repeating-linear-gradient(to bottom, var(--tape-ink) 0 2px, transparent 2px calc(100% / var(--days))); }
-  .tape::after { inset-inline: -6px; inset-block: 100% auto; inline-size: auto; block-size: 9px; }
-  .tape span { inset-inline: auto 3px; inset-block: var(--at) auto; padding: 0.15rem 0 0; }
-  .ends { display: none; }
-  .mark, .mark[data-back], .mark[data-row] { inset-inline: 52px 0; inset-block: var(--at) auto; block-size: auto; max-inline-size: none; border: 0; border-block-start: 2px solid var(--text); padding: 0.125rem 0.75rem 0; padding-inline-end: 0; text-align: start; }
-  .mark[data-low] { inset-block: auto calc(100% - var(--at)); border-block: 0 2px solid var(--text); border-block-start: 0; border-block-end: 2px solid var(--text); }
-  .mark .who, .mark[data-row="none"] .who { display: flex; justify-content: space-between; gap: 1rem; }
-  .mark[data-call] { border-block-start: 4px solid var(--call); }
-  .mark[data-call][data-low] { border-block-start: 0; border-block-end: 4px solid var(--call); }
-  .mark:not([data-named]) { inline-size: 1.25rem; inset-inline-end: auto; }
-  .mark:not([data-named]) .who { display: none; }
 }
 @media (max-width: 40rem) {
   main, .site-header { padding-inline: 1rem; }
@@ -265,9 +240,8 @@ input[dir="ltr"] { text-align: end; }
   .answer { font-size: 3rem; }
   h1 { font-size: 2.5rem; }
   .top { display: block; }
-  html { scroll-padding-block-end: 6rem; }
-  .top .new { position: fixed; inset-inline: 1rem; inset-block-end: max(0.75rem, env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 0 0 5px var(--floor); }
-  body:has(.top .new) { padding-block-end: 5rem; }
+  .top .new { margin-block-start: 1rem; }
+  .calls > li, .later > li { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 0.875rem; }
   .sheet { padding: 1.25rem 1rem; margin-inline: -1rem; }
   .sums { max-inline-size: none; }
   .sheet table { font-size: 1rem; }
