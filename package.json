@@ -1,0 +1,40 @@
+{
+  "name": "price-quote-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run db:setup && next dev",
+    "build": "npm run db:setup && next build",
+    "start": "next start",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.mjs",
+    "db:start": "npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor",
+    "db:stop": "npx supabase stop",
+    "db:password": "node --env-file-if-exists=.env.local scripts/set-password.mjs",
+    "test": "node --test lib/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:own": "playwright test -c playwright.own.config.ts",
+    "test:db": "playwright test -c playwright.db.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-hebrew": "5.3.1",
+    "@fontsource/karantina": "5.3.1",
+    "@supabase/supabase-js": "2.121.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "type": "module"
+}

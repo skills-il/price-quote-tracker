@@ -1,0 +1,100 @@
+# Checks every change against what Skills IL will check at submission: the App validator, a
+# production build in demo mode, and the e2e tests (accessibility with axe, Hebrew RTL, demo mode
+# stores nothing and calls nothing outside the App).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: skills-il/app-checks
+          ref: main
+          path: .app-checks
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: The validator matches its recorded hash
+        working-directory: .app-checks
+        run: |
+          want=$(grep -oE '^sha256: [0-9a-f]{64}$' tools/SOURCE.md | cut -d' ' -f2)
+          echo "${want}  tools/app-validator.cjs" | sha256sum -c -
+      - name: Skills IL App validator
+        run: |
+          mv .app-checks "$RUNNER_TEMP/app-checks"
+          node "$RUNNER_TEMP/app-checks/tools/app-validator.cjs" .
+
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_DEMO_MODE: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # Again without demo mode: what people enter must still be there next time.
+      - run: npm run build && npm run test:own
+        env:
+          NEXT_PUBLIC_DEMO_MODE: ''
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  # The App with a database, against a Supabase that lives only as long as this job.
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SETUP_CODE: only-for-this-test-run
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.122.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor
+      - name: Use the local project's settings
+        run: |
+          supabase status -o env | sed -nE \
+            -e 's/^API_URL="?([^"]*)"?$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="?([^"]*)"?$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            -e 's/^SECRET_KEY="?([^"]*)"?$/SUPABASE_SECRET_KEY=\1/p' \
+            -e 's/^DB_URL="?([^"]*)"?$/POSTGRES_URL_NON_POOLING=\1/p' >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:db

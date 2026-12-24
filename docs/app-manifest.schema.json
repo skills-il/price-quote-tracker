@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentskills.co.il/schemas/app-manifest.v1.json",
+  "title": "APP.md frontmatter (App template v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "description", "license", "template", "stack", "demo", "rules", "legal_domain", "data", "egress"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 300 },
+    "name_en": { "description": "Optional. The App's name in English; the submission form fills it in. The validator warns when it is missing.", "type": "string", "pattern": "\\S", "maxLength": 80 },
+    "description_en": { "description": "Optional. The listing's description in English; the submission form fills it in. The validator warns when it is missing.", "type": "string", "minLength": 10, "maxLength": 2000 },
+    "license": { "const": "MIT" },
+    "template": { "type": "string", "pattern": "^skills-il/app-template@[0-9]+$" },
+    "stack": { "const": "nextjs" },
+    "deploy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description", "required"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+              "description": { "type": "string", "maxLength": 200 },
+              "required": { "type": "boolean" }
+            }
+          }
+        },
+        "integrations": { "type": "array", "maxItems": 3, "items": { "enum": ["supabase", "neon", "upstash"] } }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "mode"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?\\.vercel\\.app/?$" },
+        "mode": { "enum": ["sample-data", "canned-ai"] }
+      }
+    },
+    "rules": { "enum": ["none", "file", "file+live"], "description": "file+live is reserved and rejected by the validator in v1" },
+    "legal_domain": { "description": "Required. Non-regulated Apps declare general explicitly; the validator warns when general is declared but the code or listing looks regulated.", "enum": ["tax", "accounting", "employment", "benefits", "legal", "appraisal", "medical", "insurance", "real-estate", "general"] },
+    "category": { "description": "Optional. A Skills IL category slug, such as tax-and-finance. The submission form selects it; a slug the site does not have is ignored.", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60 },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["personal", "stored_in"],
+      "properties": {
+        "personal": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+$" } },
+        "stored_in": { "enum": ["user-database", "browser", "none"] }
+      }
+    },
+    "egress": { "type": "array", "items": { "type": "string", "format": "hostname" } },
+    "agents": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "legal_domain": { "not": { "const": "general" } } } },
+      "then": { "properties": { "rules": { "const": "file" } } }
+    }
+  ]
+}

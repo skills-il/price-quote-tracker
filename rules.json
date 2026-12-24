@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "key": "vat_rate",
+      "label_he": "שיעור המע״מ, באחוזים",
+      "label_en": "Israeli VAT rate, in percent",
+      "value": 17,
+      "source_url": "https://www.kolzchut.org.il/he/%D7%9E%D7%A1_%D7%A2%D7%A8%D7%9A_%D7%9E%D7%95%D7%A1%D7%A3_(%D7%9E%D7%A2%22%D7%9E)",
+      "effective_from": "2015-10-01",
+      "effective_until": "2024-12-31"
+    },
+    {
+      "key": "vat_rate",
+      "label_he": "שיעור המע״מ, באחוזים",
+      "label_en": "Israeli VAT rate, in percent",
+      "value": 18,
+      "source_url": "https://www.kolzchut.org.il/he/%D7%9E%D7%A1_%D7%A2%D7%A8%D7%9A_%D7%9E%D7%95%D7%A1%D7%A3_(%D7%9E%D7%A2%22%D7%9E)",
+      "effective_from": "2025-01-01",
+      "effective_until": null
+    }
+  ]
+}
