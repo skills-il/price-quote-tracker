@@ -10,8 +10,9 @@ import { vatRate } from '@/lib/vat';
 type Row = { key: string; name: string; qty: string; price: string };
 type Form = { client: string; phone: string; address: string; title: string; number: string; rows: Row[]; discount: string; vat: boolean; validDays: string; note: string };
 
-/** Forms that were left before saving, for as long as the page is open. */
+/** Forms that were left before saving, for as long as the page is open, and only for who wrote them. */
 const left = new Map<string, Form>();
+let owner = '';
 
 const shekels = (agorot: number) => String(agorot / 100);
 const row = (l?: Line): Row => ({ key: crypto.randomUUID(), name: l?.name ?? '', qty: l ? qtyText(l.qty) : '1', price: l ? String(l.agorot / 100) : '' });
@@ -23,7 +24,8 @@ function read(r: Row): Line | null {
 }
 
 export function QuoteForm({ quote }: { quote: Quote | null }) {
-  const { book, today, update, say } = useBook();
+  const { book, today, who, update, say } = useBook();
+  if (owner !== who) { left.clear(); owner = who; }
   const router = useRouter();
   const key = quote?.id ?? 'new';
   const { settings } = book;

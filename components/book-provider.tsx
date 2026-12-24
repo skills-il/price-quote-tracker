@@ -12,8 +12,9 @@ import { useDemoBook } from '@/lib/use-demo-book';
 // Decided once, when the App is built. This is the line to change to keep the quotes somewhere else.
 const useKept: () => Store = DEMO_MODE ? useDemoBook : HAS_DATABASE ? useDatabaseBook : useBrowserBook;
 
-type Message = { text: string; undo?: () => void };
-type State = Store & { today: string; message: Message | null; say: (text: string, undo?: () => void) => void };
+/** `who` is the account it belongs to: an undo must never run in the next person's book. */
+type Message = { text: string; undo?: () => void; who: string };
+type State = Store & { today: string; message: Message | null; who: string; say: (text: string, undo?: () => void) => void };
 const Context = createContext<State | null>(null);
 
 /** Holds the quotes for every screen, and the last message, which stays when the page changes. */
@@ -21,6 +22,10 @@ export function BookProvider({ children }: { children: ReactNode }) {
   const store = useKept();
   const [today, setToday] = useState('');
   const [message, setMessage] = useState<Message | null>(null);
+  /** The signed-in account. Empty when signed out, or when there are no accounts. */
+  const who = store.account?.email ?? '';
+  // Someone else, or nobody, is here now: what the last person did is not theirs to see or undo.
+  if (message && message.who !== who) setMessage(null);
 
   useEffect(() => {
     // Read after mount: the page is built once, long before the user's day is known.
@@ -30,8 +35,8 @@ export function BookProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', day);
   }, []);
 
-  const say = useCallback((text: string, undo?: () => void) => setMessage({ text, undo }), []);
-  return <Context.Provider value={{ ...store, today, message, say }}>{children}</Context.Provider>;
+  const say = useCallback((text: string, undo?: () => void) => setMessage({ text, undo, who }), [who]);
+  return <Context.Provider value={{ ...store, today, message, who, say }}>{children}</Context.Provider>;
 }
 
 export function useStore() {
@@ -42,12 +47,12 @@ export function useStore() {
 
 /** The open book and what can be done with it. Only for components inside <BookGate>. */
 export function useBook() {
-  const { book, today, update, replace, say } = useStore();
+  const { book, today, who, update, replace, say } = useStore();
   if (!book) throw new Error('useBook outside BookGate');
 
   const put = (q: Quote) => update((b) => ({ ...b, quotes: [...b.quotes.filter((x) => x.id !== q.id), q] }));
   return {
-    book, today, update, replace, say, put,
+    book, today, who, update, replace, say, put,
     /** Changes a quote and offers to take it back. */
     change: (before: Quote, after: Quote, text: string) => { put(after); say(text, () => put(before)); },
     remove: (q: Quote) => {

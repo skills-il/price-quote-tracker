@@ -284,6 +284,29 @@ test('signing in as someone else after an unsaved change does not carry it over'
   expect((await admin.auth.admin.deleteUser(data.user!.id)).error).toBeNull();
 });
 
+test('the next person to sign in gets no half-written quote and no undo from the last one', async ({ browser }) => {
+  const { data } = await admin.auth.admin.createUser({ email: 'gil@example.com', password: PASSWORD, email_confirm: true });
+  await admin.from('members').insert({ user_id: data.user!.id });
+  const page = await open(browser);
+  await add(page, '66', 'למחיקה');
+  await remove(page, 'למחיקה');
+  await expect(page.getByRole('button', { name: 'ביטול' })).toBeVisible();
+  await page.getByRole('link', { name: 'הצעה חדשה' }).click();
+  await page.getByLabel('שם הלקוח').fill('סודי');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('link', { name: 'הגדרות' }).click();
+  await page.getByRole('button', { name: 'יציאה' }).click();
+  await expect(page.getByRole('heading', { name: 'כניסה להצעות המחיר' })).toBeVisible();
+  await fill(page, 'gil@example.com', PASSWORD);
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await expect(page.getByLabel('שם העסק')).toBeVisible();
+  await expect(page.locator('.notice')).toBeHidden();
+  await all(page);
+  await page.getByRole('link', { name: 'הצעה חדשה' }).click();
+  await expect(page.getByLabel('שם הלקוח')).toHaveValue('');
+  expect((await admin.auth.admin.deleteUser(data.user!.id)).error).toBeNull();
+});
+
 test('quotes from before the database was connected can be copied to the account', async ({ browser }) => {
   const page = await open(browser);
   // The last test left clients behind for this account. Only an empty book is offered the copy.
